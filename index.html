@@ -9,12 +9,12 @@
   body{background:#000;color:#fff}
   #wrap{position:relative;width:100%;max-width:480px;margin:0 auto;background:#000}
   video{width:100%;display:block;background:#111;min-height:350px;object-fit:cover}
-  #overlay{position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,.88))}
-  #time{font-size:42px;font-weight:900}
-  #date{font-size:16px}
-  #addr{font-size:14px;margin-top:8px;line-height:1.4}
-  #coords{font-size:12px;opacity:.8;margin-top:4px}
-  #name{font-size:14px;font-weight:bold;margin-top:8px;color:#FFD700}
+  #overlay{position:absolute;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(transparent,rgba(0,0,0,.9))}
+  #time{font-size:38px;font-weight:900;line-height:1}
+  #date{font-size:14px;margin-top:4px}
+  #addr{font-size:12px;margin-top:6px;line-height:1.3;word-break:break-word}
+  #coords{font-size:11px;opacity:.8;margin-top:4px}
+  #name{font-size:13px;font-weight:bold;margin-top:6px;color:#FFD700}
   .top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:5}
   .badge{background:#FFD700;color:#000;font-weight:900;padding:6px 10px;border-radius:6px;font-size:12px}
   .badge2{background:rgba(0,0,0,.6);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px}
@@ -22,8 +22,7 @@
   input{flex:1;padding:12px;border-radius:8px;border:1px solid #333;background:#111;color:#fff}
   button{flex:1;padding:15px;border:0;border-radius:12px;font-weight:900;font-size:16px;cursor:pointer}
   #snapBtn{background:#FFD700;color:#000;font-size:20px}
-  #focusBtn{background:#222;color:#fff;flex:0.4}
-  #flashBtn{background:#222;color:#fff;flex:0.4}
+  #focusBtn,#flashBtn{background:#222;color:#fff;flex:.4}
   #flashBtn.on{background:#fff;color:#000}
   #dlBtn{background:#fff;color:#000;display:none}
   #status{max-width:480px;margin:8px auto;padding:0 12px;font-size:12px;color:#aaa;text-align:center}
@@ -32,7 +31,6 @@
 </style>
 </head>
 <body>
-
 <div id="wrap">
   <div class="top"><div class="badge">TMG GPS CAMERA - HD</div><div class="badge2" id="gpsStatus">GPS: Hanapin...</div></div>
   <video id="video" autoplay playsinline muted></video>
@@ -41,140 +39,106 @@
     <div id="addr">Hinahanap pa yung location...</div>
     <div id="coords">Lat: -- | Long: --</div>
     <div id="name">TA1 CUARTEROS, RACHEL L.</div>
-    <div>MMDA - TRAFFIC MOBILE GROUP</div>
+    <div style="font-size:11px">MMDA - TRAFFIC MOBILE GROUP</div>
   </div>
 </div>
-
-<div class="controls">
-  <input id="nameInput" value="TA1 CUARTEROS, RACHEL L.">
-  <input id="compInput" value="MMDA - TRAFFIC MOBILE GROUP">
-</div>
-<div class="controls">
-  <button id="focusBtn">🎯 FOCUS</button>
-  <button id="flashBtn">🔦 FLASH: OFF</button>
-</div>
+<div class="controls"><input id="nameInput" value="TA1 CUARTEROS, RACHEL L."><input id="compInput" value="MMDA - TRAFFIC MOBILE GROUP"></div>
+<div class="controls"><button id="focusBtn">🎯 FOCUS</button><button id="flashBtn">🔦 FLASH: OFF</button></div>
 <div class="controls"><button id="snapBtn">📸 PICTURE - HD</button></div>
 <div class="controls"><button id="dlBtn">⬇ DOWNLOAD ULIT</button></div>
-<div id="status">TIP: Pindutin mo FOCUS bago mag-picture. Sa gabi, i-ON mo FLASH.</div>
+<div id="status">TIP: FOCUS muna bago PICTURE. Sa gabi, FLASH ON.</div>
 <div id="preview"><img id="previewImg"><p style="text-align:center;font-size:12px;margin-top:6px">Na-save na! Check mo Gallery.</p></div>
 <canvas id="canvas" style="display:none"></canvas>
-
 <script>
-let lat=null, lon=null, address="Hinahanap pa...";
-let lastPhoto=null, track=null, imageCapture=null;
+let lat=null,lon=null,address="Hinahanap pa...";
+let lastPhoto=null,track=null,imageCapture=null;
 const video=document.getElementById('video');
-
 async function startCamera(){
   try{
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video:{
-        facingMode:"environment",
-        // HD NA TALAGA - dati 720p lang, ngayon 4K kung kaya ng phone mo
-        width:{ideal:4032, min:1920},
-        height:{ideal:3024, min:1080},
-        // Auto-focus na tuloy-tuloy
-        focusMode:{ideal:"continuous"},
-        // Para hindi madilim sa gabi
-        exposureMode:{ideal:"continuous"},
-        whiteBalanceMode:{ideal:"continuous"}
-      }, audio:false
-    });
-    video.srcObject=stream;
-    track=stream.getVideoTracks()[0];
-    // Kung kaya ng phone mo, gamitin yung pang-picture na capture
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:4032,min:1920},height:{ideal:3024,min:1080},focusMode:{ideal:"continuous"}},audio:false});
+    video.srcObject=stream; track=stream.getVideoTracks()[0];
     if(window.ImageCapture) imageCapture=new ImageCapture(track);
     await video.play();
-    document.getElementById('status').textContent="Camera: HD Ready ✅ Tap FOCUS bago mag-picture.";
   }catch(e){ alert("I-allow mo Camera."); }
 }
 startCamera();
-
-// FOCUS BUTTON - pipindutin mo bago mag-picture para hindi malabo
-document.getElementById('focusBtn').onclick=async()=>{
-  try{
-    if(track){
-      await track.applyConstraints({advanced:[{focusMode:"continuous"}]});
-      document.getElementById('status').textContent="Nagfo-focus... hintay 1 sec tapos PICTURE na.";
-      setTimeout(()=>{ document.getElementById('status').textContent="Focus OK! Pwede ka na mag-PICTURE."; },1000);
-    }
-  }catch(e){ document.getElementById('status').textContent="Tap mo yung screen para mag-focus."; }
-};
-// Tap sa video para mag-focus din
-video.addEventListener('click', ()=>{ document.getElementById('focusBtn').click(); });
-
-// FLASH / TORCH - pang-gabi
+document.getElementById('focusBtn').onclick=async()=>{ try{ if(track) await track.applyConstraints({advanced:[{focusMode:"continuous"}]}); document.getElementById('status').textContent="Nagfo-focus... 1 sec tapos PICTURE na."; }catch(e){} };
+video.addEventListener('click',()=>document.getElementById('focusBtn').click());
 let flashOn=false;
-document.getElementById('flashBtn').onclick=async()=>{
-  try{
-    if(track){
-      flashOn=!flashOn;
-      await track.applyConstraints({advanced:[{torch:flashOn}]});
-      const btn=document.getElementById('flashBtn');
-      btn.textContent=flashOn?"🔦 FLASH: ON":"🔦 FLASH: OFF";
-      btn.classList.toggle('on',flashOn);
-    }
-  }catch(e){ alert("Walang flash yung phone mo sa browser. Buksan mo na lang yung flashlight ng phone mo bago mag-picture."); }
-};
-
-function updateTime(){
-  const now=new Date();
-  document.getElementById('time').textContent=now.toLocaleTimeString('en-PH',{hour12:false});
-  document.getElementById('date').textContent=now.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'short',day:'numeric'});
-}
+document.getElementById('flashBtn').onclick=async()=>{ try{ if(track){ flashOn=!flashOn; await track.applyConstraints({advanced:[{torch:flashOn}]}); const b=document.getElementById('flashBtn'); b.textContent=flashOn?"🔦 FLASH: ON":"🔦 FLASH: OFF"; b.classList.toggle('on',flashOn); } }catch(e){ alert("Buksan mo na lang yung flashlight ng phone mo."); } };
+function updateTime(){ const n=new Date(); document.getElementById('time').textContent=n.toLocaleTimeString('en-PH',{hour12:false}); document.getElementById('date').textContent=n.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'short',day:'numeric'}); }
 setInterval(updateTime,1000); updateTime();
-
 document.getElementById('nameInput').addEventListener('input',e=>{ document.getElementById('name').textContent=e.target.value; });
-
 if("geolocation" in navigator){
   navigator.geolocation.watchPosition(async pos=>{
     lat=pos.coords.latitude; lon=pos.coords.longitude;
     document.getElementById('gpsStatus').textContent="GPS: OK ✅";
     document.getElementById('coords').textContent=`Lat: ${lat.toFixed(6)} | Long: ${lon.toFixed(6)}`;
-    try{
-      const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`);
-      const j=await r.json(); if(j.display_name){ address=j.display_name; document.getElementById('addr').textContent=address; }
-    }catch(e){}
-  },err=>{ document.getElementById('gpsStatus').textContent="GPS: I-allow mo!"; },{enableHighAccuracy:true});
+    try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`); const j=await r.json(); if(j.display_name){ address=j.display_name; document.getElementById('addr').textContent=address; } }catch(e){}
+  },()=>{ document.getElementById('gpsStatus').textContent="GPS: I-allow mo!"; },{enableHighAccuracy:true});
 }
 
+// === FIX DITO: Hindi na magpapatong-patong ===
 function drawOverlay(ctx,w,h){
-  const grad=ctx.createLinearGradient(0,h*0.55,0,h);
-  grad.addColorStop(0,'rgba(0,0,0,0)'); grad.addColorStop(1,'rgba(0,0,0,0.92)');
-  ctx.fillStyle=grad; ctx.fillRect(0,h*0.55,w,h*0.45);
-  const now=new Date();
-  ctx.fillStyle="#fff"; ctx.textAlign="left";
-  ctx.font=`900 ${w*0.09}px Arial`; ctx.fillText(now.toLocaleTimeString('en-PH',{hour12:false}),20,h-180);
-  ctx.font=`400 ${w*0.032}px Arial`; ctx.fillText(now.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'short',day:'numeric'}),20,h-148);
-  ctx.font=`400 ${w*0.03}px Arial`;
+  const pad = Math.round(w*0.035);
+  const timeSize = Math.round(w*0.085);
+  const dateSize = Math.round(w*0.032);
+  const addrSize = Math.round(w*0.028);
+  const coordSize = Math.round(w*0.026);
+  const nameSize = Math.round(w*0.032);
+
+  // 1. Sukatin muna yung address para alam natin gano kataas yung black bar
+  ctx.font=`400 ${addrSize}px Arial`;
   const words=address.split(' '); let lines=[]; let line='';
-  for(let word of words){ let t=line+word+' '; if(ctx.measureText(t).width>w-40 && line!=''){ lines.push(line); line=word+' '; } else line=t; } lines.push(line);
-  let y=h-118; lines.slice(0,2).forEach(l=>{ ctx.fillText(l,20,y,w-40); y+=28; });
-  ctx.font=`400 ${w*0.028}px Arial`; ctx.fillStyle="#ddd";
-  ctx.fillText(`Lat: ${lat?lat.toFixed(6):'--'}  Long: ${lon?lon.toFixed(6):'--'}`,20,h-52);
-  ctx.font=`900 ${w*0.032}px Arial`; ctx.fillStyle="#FFD700";
-  ctx.fillText(document.getElementById('name').textContent,20,h-24);
+  for(let word of words){ let t=line+word+' '; if(ctx.measureText(t).width > w - pad*2 && line!=''){ lines.push(line.trim()); line=word+' '; } else line=t; }
+  lines.push(line.trim());
+  lines = lines.slice(0,2); // 2 lines lang para hindi humaba
+  if(address.length > 120) lines[1] = lines[1].substring(0,60) + "...";
+
+  const lineH = addrSize * 1.35;
+  const boxH = pad + timeSize + 8 + dateSize + 8 + (lines.length*lineH) + 8 + coordSize + 10 + nameSize + 8 + coordSize + pad;
+
+  // 2. Solid black bar sa baba - hindi na gradient lang
+  ctx.fillStyle="rgba(0,0,0,0.92)";
+  ctx.fillRect(0, h - boxH, w, boxH);
+
+  // 3. Drawing pataas-pababa, may tamang pagitan - hindi mag-overlap
+  let y = h - boxH + pad + timeSize;
+  ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#fff"; ctx.font=`900 ${timeSize}px Arial`;
+  ctx.fillText(new Date().toLocaleTimeString('en-PH',{hour12:false}), pad, y);
+
+  y += dateSize + 12;
+  ctx.font=`400 ${dateSize}px Arial`;
+  ctx.fillText(new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'short',day:'numeric'}), pad, y);
+
+  y += lineH + 4;
+  ctx.font=`400 ${addrSize}px Arial`;
+  lines.forEach(l=>{ ctx.fillText(l, pad, y, w - pad*2); y += lineH; });
+
+  y += 6;
+  ctx.font=`400 ${coordSize}px Arial`; ctx.fillStyle="#dddddd";
+  ctx.fillText(`Lat: ${lat?lat.toFixed(6):'--'}  Long: ${lon?lon.toFixed(6):'--'}`, pad, y);
+
+  y += nameSize + 8;
+  ctx.font=`900 ${nameSize}px Arial`; ctx.fillStyle="#FFD700";
+  ctx.fillText(document.getElementById('name').textContent, pad, y);
+
+  y += coordSize + 8;
+  ctx.font=`400 ${coordSize}px Arial`; ctx.fillStyle="#fff";
+  ctx.fillText("MMDA - TRAFFIC MOBILE GROUP", pad, y);
 }
 
 async function takePicture(){
   document.getElementById('status').textContent="Kinukuha ng HD picture...";
   try{
     let bitmap=null;
-    // UNANG TRY: Gamitin yung tunay na pang-camera na photo (pinakamalinaw)
-    if(imageCapture){
-      try{ const blob=await imageCapture.takePhoto(); bitmap=await createImageBitmap(blob); }catch(e){}
-    }
-    const canvas=document.getElementById('canvas');
-    const ctx=canvas.getContext('2d');
-    if(bitmap){
-      canvas.width=bitmap.width; canvas.height=bitmap.height;
-      ctx.drawImage(bitmap,0,0);
-    } else {
-      const w=video.videoWidth||1920; const h=video.videoHeight||1080;
-      canvas.width=w; canvas.height=h;
-      ctx.drawImage(video,0,0,w,h);
-    }
+    if(imageCapture){ try{ const blob=await imageCapture.takePhoto(); bitmap=await createImageBitmap(blob); }catch(e){} }
+    const canvas=document.getElementById('canvas'); const ctx=canvas.getContext('2d');
+    if(bitmap){ canvas.width=bitmap.width; canvas.height=bitmap.height; ctx.drawImage(bitmap,0,0); }
+    else { const w=video.videoWidth||1920; const h=video.videoHeight||1080; canvas.width=w; canvas.height=h; ctx.drawImage(video,0,0,w,h); }
     drawOverlay(ctx,canvas.width,canvas.height);
-    lastPhoto=canvas.toDataURL('image/jpeg',0.95); // 0.95 = pinakamalinaw na quality
+    lastPhoto=canvas.toDataURL('image/jpeg',0.95);
     document.getElementById('preview').style.display="block";
     document.getElementById('previewImg').src=lastPhoto;
     document.getElementById('dlBtn').style.display="block";
