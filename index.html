@@ -106,7 +106,7 @@ if("geolocation" in navigator){
     document.getElementById('gpsStatus').textContent="GPS: OK ✅";
     document.getElementById('coords').textContent=`Lat: ${lat.toFixed(6)} | Long: ${lon.toFixed(6)}`;
     try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`); const j=await r.json(); if(j.display_name){ address=j.display_name; document.getElementById('addr').textContent=address; } }catch(e){}
-  },()=>{ document.getElementById('gpsStatus').textContent="GPS: I-allow mo!"; },{enableHighAccuracy:true});
+  },()=>{ document.getElementById('gpsStatus').textContent="GPS: I-allow mo!"; },{enableHighAccuracy:false, timeout:5000, maximumAge:10000});
 }
 
 function drawOverlay(ctx,w,h){
